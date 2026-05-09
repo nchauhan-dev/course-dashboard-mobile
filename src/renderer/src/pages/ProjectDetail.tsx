@@ -283,7 +283,7 @@ export default function ProjectDetail() {
   // Close category three-dot menu on outside click
   useEffect(() => {
     if (!categoryMenu) return
-    const handler = () => setCategoryMenu(null)
+    const handler = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('[data-category-menu]')) setCategoryMenu(null) }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [categoryMenu])
@@ -1151,18 +1151,14 @@ export default function ProjectDetail() {
       </AnimatePresence>
 
       {/* Category three-dot menu portal */}
-      <AnimatePresence>
       {categoryMenu && (() => {
         const rowStyle: React.CSSProperties = {
           padding: '8px 12px', cursor: 'pointer', fontSize: 13,
           color: 'var(--color-ink)', transition: 'background 80ms ease',
         }
         return createPortal(
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
+          <div
+            data-category-menu
             onMouseDown={(e) => e.stopPropagation()}
             style={{
               position: 'fixed', top: categoryMenu.y, left: categoryMenu.x,
@@ -1173,6 +1169,7 @@ export default function ProjectDetail() {
             }}
           >
             <div
+              data-category-menu
               style={rowStyle}
               onMouseEnter={e => (e.currentTarget.style.background = 'var(--color-border-s)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
@@ -1185,6 +1182,7 @@ export default function ProjectDetail() {
               Rename
             </div>
             <div
+              data-category-menu
               style={{ ...rowStyle, color: 'var(--color-danger)' }}
               onMouseEnter={e => (e.currentTarget.style.background = 'var(--color-border-s)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
@@ -1195,11 +1193,10 @@ export default function ProjectDetail() {
             >
               Delete
             </div>
-          </motion.div>,
+          </div>,
           document.body
         )
       })()}
-      </AnimatePresence>
 
       </div>{/* end columns */}
 
